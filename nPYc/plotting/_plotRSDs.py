@@ -253,7 +253,7 @@ def _plotRSDsHelper(dataset, featureName='Feature Name', ratio=False, withExclus
 		rsdTable = rsdTable.reset_index(drop=True)
 
 	# Return RSD values only for features with all finite values - TODO come back to this (Caro Dec 2026)
-	rsdTable = rsdTable.loc[rsdTable[sampleMasks.keys()].ne(numpy.finfo(numpy.float64).max).all(axis=1)]
+	rsdTable = rsdTable.loc[rsdTable[rsdTable.columns[1:]].ne(numpy.finfo(numpy.float64).max).all(axis=1)]
 	rsdTable = rsdTable.reset_index(drop=True)
 
 	return rsdTable
