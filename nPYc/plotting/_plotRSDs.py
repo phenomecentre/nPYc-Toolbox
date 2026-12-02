@@ -225,8 +225,8 @@ def _plotRSDsHelper(dataset, featureName='Feature Name', ratio=False, withExclus
 
 		if sum(sampleMasks[key]) > 3:
 			rsdVal[key] = rsd(msData.intensityData[sampleMasks[key], :])
-			# finiteMask = (rsdVal[key] < numpy.finfo(numpy.float64).max)
-			# rsdVal[key] = rsdVal[key][finiteMask]
+			finiteMask = (rsdVal[key] < numpy.finfo(numpy.float64).max) # Caro this
+			rsdVal[key] = rsdVal[key][finiteMask] # And this
 
 			if ratio:
 				rsdVal[key] = numpy.divide(rsdVal[key], msData.rsdSP)
