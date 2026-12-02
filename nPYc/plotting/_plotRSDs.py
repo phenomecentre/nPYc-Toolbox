@@ -228,10 +228,6 @@ def _plotRSDsHelper(dataset, featureName='Feature Name', ratio=False, withExclus
 
 	rsdTable = pandas.DataFrame(rsdVal)
 
-	# Return RSD values only for features with all finite values - TODO come back to this (Caro Dec 2026)
-	rsdTable = rsdTable.loc[rsdTable[sampleMasks.keys()].ne(numpy.finfo(numpy.float64).max).all(axis=1)]
-	rsdTable = rsdTable.reset_index(drop=True)
-
 	# If sortOrder, sort by FeatureMask, then order by featureMetadata 'sortOrder' column values
 	if sortOrder:
 
@@ -255,5 +251,9 @@ def _plotRSDsHelper(dataset, featureName='Feature Name', ratio=False, withExclus
 		sortIndex = msData.featureMetadata.index
 		rsdTable = rsdTable.reindex(sortIndex)
 		rsdTable = rsdTable.reset_index(drop=True)
+
+	# Return RSD values only for features with all finite values - TODO come back to this (Caro Dec 2026)
+	rsdTable = rsdTable.loc[rsdTable[sampleMasks.keys()].ne(numpy.finfo(numpy.float64).max).all(axis=1)]
+	rsdTable = rsdTable.reset_index(drop=True)
 
 	return rsdTable
