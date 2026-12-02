@@ -215,9 +215,6 @@ def _plotRSDsHelper(dataset, featureName='Feature Name', ratio=False, withExclus
 	rsdVal = dict()
 	rsdVal[featureName] = msData.featureMetadata.loc[:, featureName].values
 
-	# Previously, the code was calculating RSD for only features with finite values,
-	# commented out for now but could be re-instated if required
-
 	# Define sample masks
 	sampleMasks = sampleClassMasks(msData.sampleMetadata, on=by)
 
@@ -225,13 +222,15 @@ def _plotRSDsHelper(dataset, featureName='Feature Name', ratio=False, withExclus
 
 		if sum(sampleMasks[key]) > 3:
 			rsdVal[key] = rsd(msData.intensityData[sampleMasks[key], :])
-			finiteMask = (rsdVal[key] < numpy.finfo(numpy.float64).max) # Caro this
-			rsdVal[key] = rsdVal[key][finiteMask] # And this
 
 			if ratio:
 				rsdVal[key] = numpy.divide(rsdVal[key], msData.rsdSP)
 
 	rsdTable = pandas.DataFrame(rsdVal)
+
+	# Return RSD values only for features with all finite values - TODO come back to this (Caro Dec 2026)
+	rsdTable = rsdTable.loc[rsdTable[sampleMasks.keys()].ne(numpy.finfo(numpy.float64).max).all(axis=1)]
+	rsdTable = rsdTable.reset_index(drop=True)
 
 	# If sortOrder, sort by FeatureMask, then order by featureMetadata 'sortOrder' column values
 	if sortOrder:
@@ -255,6 +254,6 @@ def _plotRSDsHelper(dataset, featureName='Feature Name', ratio=False, withExclus
 
 		sortIndex = msData.featureMetadata.index
 		rsdTable = rsdTable.reindex(sortIndex)
-		rsdTable.reset_index(drop=True, inplace=True)
+		rsdTable = rsdTable.reset_index(drop=True)
 
 	return rsdTable
